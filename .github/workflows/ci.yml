@@ -72,12 +72,11 @@ jobs:
           cat coverage.txt >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
-      - name: Upload coverage reports
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: coverage-report
-          path: coverage/
-          retention-days: 30
+      - name: Report coverage reports
+        run: |
+          echo "::group::Coverage output"
+          find coverage -type f 2>/dev/null | head -50 || true
+          echo "::endgroup::"
 
       - name: Check coverage thresholds
         run: bun run scripts/check-coverage.ts
@@ -101,12 +100,11 @@ jobs:
       - name: Build TypeScript
         run: bun run build
 
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: dist
-          path: dist/
-          retention-days: 7
+      - name: Report build output
+        run: |
+          echo "::group::dist"
+          ls -la dist/ 2>/dev/null || true
+          echo "::endgroup::"
 
   timoni-vet:
     name: Timoni Module Validation

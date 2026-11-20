@@ -257,10 +257,10 @@ jobs:
       - name: Validate generated artifacts
         run: bun run validate:generated
 
-      - name: Upload Helm chart artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - name: Stash Helm chart in Actions cache
+        uses: actions/cache/save@v4
         with:
-          name: helm-chart
+          key: helm-chart-${{ github.run_id }}-${{ github.run_attempt }}
           path: helm/yuptime/
 
   publish-helm:
@@ -275,11 +275,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
-      - name: Download Helm chart artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - name: Restore Helm chart from Actions cache
+        uses: actions/cache/restore@v4
         with:
-          name: helm-chart
+          key: helm-chart-${{ github.run_id }}-${{ github.run_attempt }}
           path: helm/yuptime/
+          fail-on-cache-miss: true
 
       - name: Setup Helm
         uses: azure/setup-helm@5119fcb9089d432beecbf79bb2c7915207344b78
@@ -315,11 +316,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
-      - name: Download Helm chart artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - name: Restore Helm chart from Actions cache
+        uses: actions/cache/restore@v4
         with:
-          name: helm-chart
+          key: helm-chart-${{ github.run_id }}-${{ github.run_attempt }}
           path: helm/yuptime/
+          fail-on-cache-miss: true
 
       - name: Commit generated files
         run: |
